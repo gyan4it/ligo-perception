@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Change the MIT LICENSE copyright holder to Gyanendra Verma.
+
 ## 1.0.3
 
 - Add a root `LICENSE` file with the MIT text already declared in package
