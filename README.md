@@ -221,7 +221,7 @@ pip install -e ".[all]"
 pytest -q
 ```
 
-With a debuggable browser available, this reports **151 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **136 passed, 16 skipped**.
+With a debuggable browser available, this reports **152 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **135 passed, 18 skipped** (17 browser-dependent tests plus the module-level skip of the browser self-check script).
 
 ## License
 

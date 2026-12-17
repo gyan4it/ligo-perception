@@ -39,6 +39,25 @@ BROWSER_MARK = pytest.mark.skipif(
 
 
 # --- 1. layout_check CLI must work without --profile ---------------------
+def test_layout_check_cli_does_not_crash_on_missing_profile(tmp_path):
+    """The CLI must not fail on a missing --profile before any browser work.
+
+    Browser-independent on purpose: the old code called ``load_profile(None)``
+    before touching the browser, so this failed even on machines with no
+    browser. The assertion therefore checks the error type, not the exit code.
+    """
+    out = tmp_path / "layout.json"
+    proc = subprocess.run(
+        [sys.executable, str(TOOLS / "layout_check.py"),
+         str(FIXTURES / "a4.html"), "--json", str(out)],
+        capture_output=True, text=True, timeout=300, cwd=str(ROOT),
+    )
+    combined = (proc.stdout or "") + (proc.stderr or "")
+    assert "TypeError" not in combined, combined
+    assert "profile file not found" not in combined, combined
+
+
+@BROWSER_MARK
 def test_layout_check_cli_runs_without_profile(tmp_path):
     out = tmp_path / "layout.json"
     proc = subprocess.run(
@@ -47,10 +66,11 @@ def test_layout_check_cli_runs_without_profile(tmp_path):
         capture_output=True, text=True, timeout=300, cwd=str(ROOT),
     )
     assert proc.returncode == 0, (proc.stdout, proc.stderr)
-    assert "TypeError" not in proc.stderr
+    assert "TypeError" not in (proc.stderr or "")
     assert out.exists()
 
 
+@BROWSER_MARK
 def test_layout_check_cli_accepts_profile(tmp_path):
     out = tmp_path / "layout_profile.json"
     proc = subprocess.run(
