@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Add a root `LICENSE` file with the MIT text already declared in package
+  metadata, and link it from the README.
+- Set the explicit `license="MIT"` package metadata field for consistency.
+
 ## 1.0.2
 
 - Rewrite `README.md` to match the shipped package: Python 3.9+, working CLI flags,

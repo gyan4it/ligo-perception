@@ -1,6 +1,6 @@
 ﻿# LiGeo Perception System — Global Vision Skill
 
-**Current release: 1.0.2** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
+**Current release: 1.0.3** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
 
 ## Overview
 
@@ -217,4 +217,4 @@ With a debuggable browser available, this reports **130 passed** (plus one harml
 
 ## License
 
-MIT — as declared in the package metadata.
+MIT — see [LICENSE](LICENSE).
