@@ -1,6 +1,6 @@
 ﻿# LiGeo Perception System — Global Vision Skill
 
-**Current release: 1.0.5** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
+**Current release: 1.0.6** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
 
 ## Overview
 
@@ -221,7 +221,7 @@ pip install -e ".[all]"
 pytest -q
 ```
 
-With a debuggable browser available, this reports **152 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **135 passed, 18 skipped** (17 browser-dependent tests plus the module-level skip of the browser self-check script).
+With a debuggable browser available, this reports **153 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **135 passed, 19 skipped** (18 browser-dependent tests plus the module-level skip of the browser self-check script).
 
 ## License
 

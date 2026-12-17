@@ -17,6 +17,11 @@ Usage:
 import json, os, subprocess, time, urllib.request
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+
+# The profile sweep is a per-process safety net; it runs once, not per session.
+_PROFILE_SWEEP_DONE = False
+
 def _websocket_module():
     """Import websocket-client only when a browser session is actually used."""
     try:
@@ -97,7 +102,8 @@ class CDPRunner:
                 cmd.append("--headless=new")
             cmd.append("about:blank")
             self.proc = subprocess.Popen(
-                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=(os.name != "nt"))
             self.owned = True
             page = self._find_page()
         self.ws = _websocket_module().create_connection(
@@ -111,11 +117,103 @@ class CDPRunner:
         except Exception:
             pass
         if self.owned and self.proc:
+            pid = self.proc.pid
+            self._kill_tree(pid)
             try:
-                self.proc.terminate()
+                self.proc.wait(timeout=15)
+            except Exception:
+                try:
+                    self.proc.kill()
+                except Exception:
+                    pass
+        self._kill_profile_processes()
+        self.ws = self.proc = None
+
+    def _kill_profile_processes(self):
+        """Safety net: sweep any browser still using an agent profile dir.
+
+        The browser spawns gpu/renderer/utility children. Killing only the
+        root process leaves those children running as orphans — they keep
+        their RAM and lock their profile files. The tree kill above handles
+        the normal case; this sweep catches survivors whose parent link was
+        already broken.
+
+        Only msedge/chrome processes are considered and only those whose
+        command line references an `edge-profile-*` directory under this
+        tools folder, so a user's own browser can never be matched. The
+        sweep runs at most once per process because it covers every port.
+        """
+        global _PROFILE_SWEEP_DONE
+        if _PROFILE_SWEEP_DONE:
+            return
+        _PROFILE_SWEEP_DONE = True
+        marker = str(HERE).replace("'", "''")
+        script = (
+            "$marker = '" + marker + "';"
+            "Get-CimInstance Win32_Process -Filter "
+            "\"Name='msedge.exe' OR Name='chrome.exe'\" | "
+            "Where-Object { $_.CommandLine -and $_.CommandLine.Contains($marker) "
+            "-and $_.CommandLine.Contains('edge-profile-') } | "
+            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        )
+        try:
+            subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                 "-Command", script],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=120)
+        except Exception:
+            pass
+
+    def _port_owner_pid(self):
+        """PID of the process listening on the CDP port (the browser root).
+
+        The process we spawn is not always the browser root: Edge can hand
+        off to a new process and exit, which orphans the children and breaks
+        the parent/child link that `taskkill /T` relies on. The process
+        actually holding the debug port is the real root.
+        """
+        try:
+            out = subprocess.run(
+                ["netstat", "-ano"], capture_output=True, text=True, timeout=30
+            ).stdout
+        except Exception:
+            return None
+        for line in out.splitlines():
+            if f":{self.port}" in line and "LISTENING" in line:
+                parts = line.split()
+                if parts and parts[-1].isdigit():
+                    return int(parts[-1])
+        return None
+
+    def _kill_tree(self, pid: int):
+        """Terminate the browser AND its children.
+
+        On POSIX the browser is started in its own session and the process
+        group is signalled; on Windows the tree is swept with taskkill, using
+        the process that owns the debug port as the root.
+        """
+        if os.name == "nt":
+            for target in {pid, self._port_owner_pid() or 0}:
+                if not target:
+                    continue
+                try:
+                    subprocess.run(
+                        ["taskkill", "/PID", str(target), "/T", "/F"],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        timeout=60)
+                except Exception:
+                    pass
+            return
+        try:
+            import signal
+
+            os.killpg(os.getpgid(pid), signal.SIGTERM)
+        except Exception:
+            try:
+                os.kill(pid, signal.SIGTERM)
             except Exception:
                 pass
-        self.ws = self.proc = None
 
     # -------------------------------------------------------------- transport
     def send(self, method: str, params=None, wait: bool = True):

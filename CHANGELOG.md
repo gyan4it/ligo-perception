@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.6
+
+Fixes a resource leak that was starving the machine.
+
+- `tools/cdp_runner.py` terminated only the root browser process on Windows.
+  Edge spawns gpu/renderer/utility children, and those survived as orphans:
+  **47 leftover processes holding ~1.6 GB of RAM** were found on one machine
+  after a test run, and they also kept their profile directories locked. The
+  runner now kills the whole tree (resolving the real browser root through
+  the debug port), sweeps any survivor that still references an agent
+  `edge-profile-*` directory, and reaps the process.
+- The browser profile directories that leaked used to be reused silently by
+  later runs, which hid the leak and made the test suite look fast; sessions
+  now start their own browser, so a local browser-enabled run takes longer
+  but leaves nothing behind.
+
+Tests:
+
+- New `tests/test_cdp_cleanup.py` asserts that a browser session leaves no
+  browser process alive, and cleans up its own profile directory.
+
 ## 1.0.5
 
 Feature-sweep release: every tool was exercised end to end and the defects
