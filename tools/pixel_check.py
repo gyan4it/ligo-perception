@@ -130,7 +130,6 @@ def analyze_pixels(path: Path) -> dict:
         arr = np.array(rgb, dtype=np.uint8)
 
         h, w = arr.shape[:2]
-        channels = arr.shape[2] if arr.ndim == 3 else 1
 
         # --- 1. Dimensions and aspect ratio ---
         dims = {
@@ -303,18 +302,20 @@ def analyze_pixels(path: Path) -> dict:
             "method": "Pillow Image.mode check (via cv_core)",
             "version": PILLOW_VERSION,
             "interpretation": "Whether image has transparency channel",
-            "limitations": "Presence only; alpha distribution not computed",
+            "limitations": "Alpha channel distribution is measured; transparency semantics are not interpreted",
         }
         if has_alpha:
             alpha_img = img.convert("RGBA")
             alpha_arr = np.array(alpha_img, dtype=np.uint8)
+            # Statistics must describe the alpha channel itself, not the
+            # average over all four RGBA channels.
             alpha_channel = alpha_arr[:, :, 3]
             alpha_info.update({
-                "alpha_mean": round(float(alpha_arr.mean() / 255.0), 4),
-                "alpha_min": round(float(alpha_arr.min() / 255.0), 4),
-                "alpha_max": round(float(alpha_arr.max() / 255.0), 4),
-                "pct_fully_transparent": round(float((alpha_arr == 0).mean() * 100), 2),
-                "pct_fully_opaque": round(float((alpha_arr == 255).mean() * 100), 2),
+                "alpha_mean": round(float(alpha_channel.mean() / 255.0), 4),
+                "alpha_min": round(float(alpha_channel.min() / 255.0), 4),
+                "alpha_max": round(float(alpha_channel.max() / 255.0), 4),
+                "pct_fully_transparent": round(float((alpha_channel == 0).mean() * 100), 2),
+                "pct_fully_opaque": round(float((alpha_channel == 255).mean() * 100), 2),
             })
 
         # --- Compile result ---

@@ -11,7 +11,6 @@ Exit code = number of failures (0 = all pass).
 """
 import sys
 import json
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -21,7 +20,6 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 def test_full_pipeline_b01_chapter():
     """Test full B01 chapter production pipeline end-to-end."""
-    from cv_core import load_image
     from bitmap_check import load_and_validate
     from pixel_check import analyze_pixels
     from ocr_adapter import analyze_ocr

@@ -11,6 +11,13 @@ import json
 from pathlib import Path
 
 from tools.cv_core import load_image
+from tools.profile_loader import (
+    load_profile,
+    profile_id,
+    profile_name,
+    profile_page_size,
+    profile_project,
+)
 
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff")
 
@@ -46,8 +53,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="LiGeo-Perception: text-only AI vision engine")
     parser.add_argument("targets", nargs="+", help="Image files or directories to analyze")
     parser.add_argument("--json", dest="json_path", help="Write full evidence to a JSON file")
-    parser.add_argument("--profile", help="Project profile JSON file (included in evidence output)")
+    parser.add_argument("--profile", help="Project profile JSON file (validated and included in evidence output)")
     args = parser.parse_args(argv)
+
+    profile = None
+    if args.profile:
+        try:
+            profile = load_profile(args.profile)
+        except SystemExit as exc:
+            print(f"ERROR: invalid profile {args.profile}: {exc}")
+            return 2
 
     files = collect_targets(args.targets)
     results: list[dict] = []
@@ -65,7 +80,13 @@ def main(argv: list[str] | None = None) -> int:
         results.append(result)
 
     payload = {
-        "profile": args.profile,
+        "profile": {
+            "source": args.profile,
+            "profile_id": profile_id(profile) if profile else None,
+            "profile_name": profile_name(profile) if profile else None,
+            "project": profile_project(profile) if profile else None,
+            "page_size": profile_page_size(profile) if profile else None,
+        } if profile else None,
         "results": results,
         "summary": {"targets": len(files), "ok": len(files) - failures, "errors": failures},
     }

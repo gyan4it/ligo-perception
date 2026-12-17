@@ -12,11 +12,10 @@ Tests:
 
 import sys
 import json
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from vir_builder import build_vir, run
+from vir_builder import build_vir
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -160,7 +159,6 @@ def test_vir_builder_evidence_tiers():
 
 def test_vir_builder_output_file():
     """Test VIR builder writes to output file."""
-    import tempfile
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
         out_path = Path(tmpdir) / "test_vir.json"

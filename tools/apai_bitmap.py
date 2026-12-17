@@ -477,10 +477,15 @@ def run(
     out: Path | None = None,
     profile: dict | None = None,
 ) -> dict:
-    """Run APAI bitmap assessment."""
+    """Run APAI bitmap assessment.
+
+    Raises:
+        ValueError: if no VIR evidence file is supplied or it cannot be read.
+            The CLI wrapper converts this into a non-zero exit code.
+    """
     vir = load_json(vir_path) if vir_path else None
     if not vir:
-        sys.exit("VIR evidence file required (--vir)")
+        raise ValueError("VIR evidence file required (--vir)")
 
     # If profile provides a rubric, use it unless rubric_arg explicitly overrides
     profile_rub = profile_rubric(profile) if profile else None
@@ -521,16 +526,20 @@ def main():
 
     profile = load_profile(a.profile) if a.profile else None
 
-    result = run(
-        vir_path=a.vir,
-        rubric_arg=a.rubric,
-        purpose=a.purpose,
-        target_audience=a.target_audience,
-        learning_objective=a.learning_objective,
-        design_brief=a.design_brief,
-        out=a.out,
-        profile=profile,
-    )
+    try:
+        result = run(
+            vir_path=a.vir,
+            rubric_arg=a.rubric,
+            purpose=a.purpose,
+            target_audience=a.target_audience,
+            learning_objective=a.learning_objective,
+            design_brief=a.design_brief,
+            out=a.out,
+            profile=profile,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
 
     oa = result["overall_assessment"]
     print(f"APAI assessment: {oa['summary']}")

@@ -91,12 +91,8 @@ def analyze_icc(path: Path) -> dict:
             color_space = "Unknown"
 
         # --- Color profile assessment ---
-        has_profile = has_icc
-        profile_info = {
-            "has_icc_profile": has_icc,
-            "icc_size_bytes": len(icc_profile) if icc_profile else 0,
-            "profile_present": has_icc,
-        }
+        # Profile presence is reported directly in the result below; no
+        # intermediate summary object is needed.
 
         # --- Overall assessment ---
         needs_profile = False

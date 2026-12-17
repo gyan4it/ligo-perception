@@ -13,7 +13,6 @@ Creates:
 - scanned_pdf_source.png: image that looks like a scanned page (tests PDF fallback)
 """
 
-import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 

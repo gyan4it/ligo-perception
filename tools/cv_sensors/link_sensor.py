@@ -13,7 +13,6 @@ import argparse, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cv_core import load_image
 
 try:
     from PIL import Image

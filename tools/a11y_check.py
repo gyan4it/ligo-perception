@@ -9,7 +9,7 @@ Needs axe-core once:   npm install axe-core   (or pass --axe).
 Exit code 0 = no violations / no invisible focus.
 Exit code 2 = axe-core NOT_RUN (dependency missing).
 """
-import argparse, sys, os
+import argparse, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.0.5
+
+Feature-sweep release: every tool was exercised end to end and the defects
+that surfaced were fixed one by one.
+
+Fixes:
+
+- `tools/layout_check.py` crashed with `TypeError` whenever `--profile` was
+  omitted — the exact command documented in `tools/README.md`.
+- `tools/apai_bitmap.py` `run()` terminated the host process via `sys.exit()`;
+  it now raises `ValueError` and the CLI exits with code 2.
+- `tools/result_diff.py` raised a raw `AttributeError` on result files that
+  were not summary objects; it now validates the JSON shape and reports a
+  clear error instead of exiting the process.
+- `tools/heading_sensor.py` and `tools/link_sensor.py` (the top-level copies)
+  silently stopped reporting `heading_count` / `link_count`, so the CLI
+  summary printed `headings=0`. The cause: the test suite only imported the
+  `tools/cv_sensors/` copies, so the top-level copies were never exercised.
+- `tools/pixel_check.py` computed `alpha_mean`, `alpha_min`, `alpha_max`,
+  `pct_fully_transparent` and `pct_fully_opaque` over the whole RGBA array
+  instead of the alpha channel, so transparent/opaque percentages were wrong.
+- `tools/diagram_sensor.py` measured text-to-edge distance from a stale
+  loop variable (`x` instead of `tx`), so the proximity metrics were computed
+  at the wrong position.
+- `tools/capability_detector.py` hardcoded the browser-backed capabilities as
+  available, which is the overclaiming the tool exists to prevent. Availability
+  is now detected per run, the report carries the detected environment, and
+  the version is read from the package instead of a stale `1.0.0-stage-G`.
+- `tools/layout_check.py` and `tools/capability_detector.py` stamped stale
+  stage versions into their evidence; both now use `tools/version.py`.
+- `ligo --profile` accepted a profile path but never loaded or validated it;
+  it is now loaded, validated and reported with its resolved metadata.
+
+Hardening:
+
+- New `tests/test_module_parity.py` fails the build if the duplicated
+  `tools/` and `tools/cv_sensors/` modules drift apart.
+- New `tests/test_feature_fixes.py` pins each defect above.
+- New `tools/version.py` — one source of truth for the version string.
+- Removed dead code: a duplicated 83-line `check_page_margins_via_cssom`
+  definition, 31 unused imports, and several unused locals.
+
 ## 1.0.4
 
 - Change the MIT LICENSE copyright holder to Gyanendra Verma.

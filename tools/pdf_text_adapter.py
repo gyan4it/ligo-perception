@@ -15,7 +15,6 @@ import argparse, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cv_core import load_image
 
 try:
     import fitz  # PyMuPDF
@@ -172,7 +171,6 @@ def analyze_pdf(path: Path, dpi: int = 150, ocr_fallback: bool = False) -> dict:
             try:
                 pix = page.get_pixmap(dpi=dpi)
                 img_data = pix.tobytes("png")
-                import io
                 from PIL import Image as PILImage
                 from io import BytesIO
                 pil_img = PILImage.open(BytesIO(img_data))

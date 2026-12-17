@@ -16,12 +16,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cdp_runner import CDPRunner
+from version import package_version
 
 HERE = Path(__file__).resolve().parent
 PROBES = HERE.parent / "probes"
 
 PT_PER_CM = 72 / 2.54  # 28.3465 pt per cm (1 inch = 2.54 cm = 72 pt)
-TOOL_VERSION = "1.0.0-stage-1"
+TOOL_VERSION = package_version()
 
 
 # ----------------------------------------------------------------------
@@ -31,99 +32,12 @@ from profile_loader import (
     load_profile,
     profile_expected_margins_mm,
     profile_page_size,
-    profile_margin_tolerance_mm,
-    parse_css_length_mm,
 )
 
 
 # ----------------------------------------------------------------------
 # CSSOM page-margin probe integration
 # ----------------------------------------------------------------------
-def check_page_margins_via_cssom(r, expected_margins_mm: dict | None,
-                                 tolerance_mm: float = 0.5) -> dict:
-    """Inspect @page rules via CSSOM and compare against expected margins.
-
-    Returns a margin evidence dict with fields:
-      check_id, status, profile_id, expected_page_size,
-      expected_margins_mm, declared_page_rules, observed_values,
-      tolerance_mm, verification_method, limitations, warnings,
-      timestamp, tool_version
-    """
-    margin_probe_js = (PROBES / "page_margin_probe.js").read_text(
-        encoding="utf-8")
-
-    opts = {}
-    if expected_margins_mm:
-        opts["expected_margins_mm"] = expected_margins_mm
-    opts["tolerance_mm"] = tolerance_mm
-
-    probe_result = r.run_probe(margin_probe_js, opts) or {}
-
-    # Build declared_page_rules from probe results
-    declared = []
-    for pr in probe_result.get("page_rules", []):
-        for prop, val in pr.get("margin", {}).items():
-            declared.append({
-                "selector": pr.get("selector", "@page"),
-                "property": prop,
-                "raw": val.get("raw"),
-                "unit": val.get("unit"),
-                "value_mm": val.get("value_mm"),
-                "source_sheet": pr.get("source_sheet_index"),
-            })
-
-    # Build observed_values from probe results
-    observed = {}
-    for pr in probe_result.get("page_rules", []):
-        for prop, val in pr.get("margin", {}).items():
-            key = f"{pr.get('selector', '@page')} {prop}"
-            observed[key] = val.get("value_mm")
-
-    # Collect errors/warnings from probe
-    warnings = []
-    limitations = []
-    for err in probe_result.get("errors", []):
-        if err.get("code") == "SHEET-INACCESSIBLE":
-            warnings.append(
-                f"stylesheet {err.get('sheet_index')} inaccessible: "
-                f"{err.get('error')}"
-            )
-        elif err.get("code") == "CSSOM-ERROR":
-            limitations.append(
-                f"CSSOM error: {err.get('error')}"
-            )
-    if not probe_result.get("cssom_accessible", False):
-        limitations.append("CSSOM not accessible — cannot inspect @page rules")
-    if probe_result.get("total_page_rules", 0) == 0:
-        if probe_result.get("cssom_accessible", False):
-            limitations.append("no @page rules found in accessible stylesheets")
-        else:
-            limitations.append("could not determine if @page rules exist")
-
-    # Determine status
-    status, status_reason = _determine_margin_status(
-        probe_result, expected_margins_mm, tolerance_mm, declared)
-
-    evidence = {
-        "check_id": "margin-verification",
-        "status": status,
-        "status_reason": status_reason,
-        "profile_id": None,  # filled by caller
-        "expected_page_size": None,  # filled by caller
-        "expected_margins_mm": expected_margins_mm,
-        "declared_page_rules": declared,
-        "observed_values": observed,
-        "tolerance_mm": tolerance_mm,
-        "verification_method": "cssom" if probe_result.get(
-            "cssom_accessible", False) else "none",
-        "limitations": limitations,
-        "warnings": warnings,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "tool_version": TOOL_VERSION,
-    }
-    return evidence
-
-
 def _determine_margin_status(probe_result, expected_margins_mm,
                              tolerance_mm, declared) -> tuple:
     """Determine PASS/FAIL/PARTIAL/NOT_VERIFIABLE/BLOCKED for margin check.
@@ -503,8 +417,6 @@ def run(targets, port: int = 9400, root: str | None = None,
     targets = collect([Path(t) for t in targets])
     layout_js = (PROBES / "layout_probe.js").read_text(encoding="utf-8")
     svg_js = (PROBES / "svg_probe.js").read_text(encoding="utf-8")
-    margin_probe_js = (PROBES / "page_margin_probe.js").read_text(
-        encoding="utf-8")
 
     # Resolve expected margins from profile if margin check requested
     expected_margins_mm = None
@@ -620,7 +532,7 @@ def main():
                     help="expected page size in cm (e.g., 21 29.7 for A4)")
     a = ap.parse_args()
 
-    profile = load_profile(a.profile)
+    profile = load_profile(a.profile) if a.profile else None
     print_size = tuple(a.print_size_cm) if a.print_size_cm else None
 
     report, dirty = run(a.targets, port=a.port, root=a.root,

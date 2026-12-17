@@ -9,11 +9,10 @@ tracking and aggregated results.
 
 Exit code = number of targets with findings (0 = clean).
 """
-import argparse, json, sys, time
+import argparse, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cv_core import load_image
 
 try:
     import numpy as np

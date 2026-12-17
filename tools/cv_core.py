@@ -29,7 +29,6 @@ Functions:
 """
 
 import hashlib
-import json
 import sys
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -37,7 +36,7 @@ from typing import Optional
 
 try:
     from PIL import Image, ImageOps, UnidentifiedImageError
-except ImportError as e:
+except ImportError:
     sys.exit(f"missing dependency: Pillow (pip install pillow)")
 
 try:
@@ -227,7 +226,7 @@ def load_image(
     # --- 3. Decode and validate content (not extension) ---
     try:
         img = _decode_image(path)
-    except UnidentifiedImageError as e:
+    except UnidentifiedImageError:
         issues.append({
             "t": "BITMAP-UNKNOWN-FORMAT",
             "det": f"not a recognized image: {path.name}",

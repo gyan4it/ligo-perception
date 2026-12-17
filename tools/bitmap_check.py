@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from profile_loader import load_profile
-from cv_core import load_image, load_and_validate as cv_load_and_validate
+from cv_core import load_image
 
 # --- Default limits (configurable via CLI or profile) ---
 DEFAULT_MAX_FILE_MB = 50
@@ -110,12 +110,8 @@ def run(targets,
         json_path: str | None = None,
         profile: dict | None = None):
     """Bitmap ingestion audit of file/dir targets."""
-    # Profile overrides CLI defaults for limits
-    if profile:
-        page = profile.get("page", {})
-        # Profile doesn't currently define bitmap limits directly, but
-        # page size can inform reasonable pixel limits
-        pass
+    # Note: project profiles do not currently override bitmap limits; the
+    # limits below are the tool defaults.
     targets_out = []
     for p in targets:
         p = Path(p)

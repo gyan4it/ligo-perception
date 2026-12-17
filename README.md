@@ -1,6 +1,6 @@
 ﻿# LiGeo Perception System — Global Vision Skill
 
-**Current release: 1.0.4** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
+**Current release: 1.0.5** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
 
 ## Overview
 
@@ -55,7 +55,7 @@ ligo image.png --profile profiles/generic.json --json out/evidence.json
 |---|---|
 | `targets` | One or more image files or directories. Directories are scanned recursively. |
 | `--json PATH` | Write the evidence envelope to `PATH` (parent directories are created). |
-| `--profile PATH` | Include the named project profile in the evidence output. |
+| `--profile PATH` | Load and validate the named project profile; its resolved metadata is included in the evidence output. An invalid profile exits `2`. |
 
 Supported image suffixes: `.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.tif`, `.tiff`.
 The CLI exits `0` when every target succeeds and `1` if any target failed; per-file errors are recorded in the evidence rather than aborting the batch.
@@ -64,7 +64,13 @@ The CLI exits `0` when every target succeeds and `1` if any target failed; per-f
 
 ```json
 {
-  "profile": "profiles/generic.json",
+  "profile": {
+    "source": "profiles/generic.json",
+    "profile_id": "generic",
+    "profile_name": "Generic Document Profile",
+    "project": "generic",
+    "page_size": { "width_cm": 21.0, "height_cm": 29.7, "name": "A4" }
+  },
   "results": [
     {
       "file": "image.png",
@@ -81,6 +87,8 @@ The CLI exits `0` when every target succeeds and `1` if any target failed; per-f
   "summary": { "targets": 1, "ok": 1, "errors": 0 }
 }
 ```
+
+Without `--profile`, the `profile` key is `null`.
 
 ## Python API
 
@@ -213,7 +221,7 @@ pip install -e ".[all]"
 pytest -q
 ```
 
-With a debuggable browser available, this reports **130 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **117 passed, 14 skipped**.
+With a debuggable browser available, this reports **151 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **136 passed, 16 skipped**.
 
 ## License
 

@@ -15,14 +15,31 @@ from pathlib import Path
 
 
 def load_result(path: Path) -> dict:
-    """Load a result JSON file."""
+    """Load a result JSON file.
+
+    The expected input is a batch-run summary object (as written by
+    ``batch_processor --json``): a JSON object containing a ``results`` list.
+
+    Raises:
+        FileNotFoundError: if the file does not exist.
+        ValueError: if the file is not valid JSON, or does not contain the
+            expected JSON object. The CLI wrapper converts these into a
+            non-zero exit code.
+    """
     p = Path(path)
     if not p.exists():
-        sys.exit(f"result file not found: {p}")
+        raise FileNotFoundError(f"result file not found: {p}")
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8"))
     except Exception as e:
-        sys.exit(f"cannot load result file {p}: {e}")
+        raise ValueError(f"cannot load result file {p}: {e}") from e
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"result file {p} must contain a JSON object with a 'results' list "
+            f"(as written by batch_processor --json); got "
+            f"{type(data).__name__}"
+        )
+    return data
 
 
 def diff_results(result1: dict, result2: dict) -> dict:
@@ -51,9 +68,14 @@ def diff_results(result1: dict, result2: dict) -> dict:
 
     results1 = result1.get("results", [])
     results2 = result2.get("results", [])
+    if not isinstance(results1, list) or not isinstance(results2, list):
+        raise ValueError(
+            "'results' must be a list in both result files; got "
+            f"{type(results1).__name__} and {type(results2).__name__}"
+        )
 
-    files1 = {r["file"]: r for r in results1}
-    files2 = {r["file"]: r for r in results2}
+    files1 = {r["file"]: r for r in results1 if isinstance(r, dict) and "file" in r}
+    files2 = {r["file"]: r for r in results2 if isinstance(r, dict) and "file" in r}
 
     files1_set = set(files1.keys())
     files2_set = set(files2.keys())
@@ -129,7 +151,11 @@ def main():
     ap.add_argument("--json", help="write diff output to JSON file")
     a = ap.parse_args()
 
-    diff = run(a.result1, a.result2, json_path=a.json)
+    try:
+        diff = run(a.result1, a.result2, json_path=a.json)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
 
     print(f"Result diff: {diff['result1']} vs {diff['result2']}")
     print(f"  Total targets: {diff['total_targets_1']} -> {diff['total_targets_2']}")

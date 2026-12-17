@@ -13,7 +13,6 @@ import argparse, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cv_core import load_image
 
 try:
     from PIL import Image
@@ -113,6 +112,7 @@ def analyze_links(path: Path) -> dict:
             "path": str(path),
             "metrics_version": "1.0.0",
             "total_links": len(links_data),
+            "link_count": len(links_data),
             "broken_link_count": broken_count,
             "missing_anchor_count": missing_anchor_count,
             "broken_link_ratio": round(broken_count / len(links_data), 4) if links_data else 0.0,

@@ -147,9 +147,9 @@ def analyze_diagram(path: Path) -> dict:
             # Distance to nearest edge pixel
             min_dist = float("inf")
             for ey in range(max(0, y - 5), min(h, y + tch + 5)):
-                for ex in range(max(0, x - 5), min(w, x + tcw + 5)):
+                for ex in range(max(0, tx - 5), min(w, tx + tcw + 5)):
                     if edges[ey, ex] > 0:
-                        d = float(np.sqrt((ex - (x + tcw // 2)) ** 2 + (ey - (y + tch // 2)) ** 2))
+                        d = float(np.sqrt((ex - (tx + tcw // 2)) ** 2 + (ey - (y + tch // 2)) ** 2))
                         min_dist = min(min_dist, d)
             if min_dist != float("inf"):
                 text_to_shape_distances.append(round(min_dist, 4))

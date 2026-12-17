@@ -125,7 +125,6 @@ def analyze_similarity(path1: Path, path2: Path) -> dict:
     # --- Perceptual hash (optional imagehash) ---
     if IMAGEHASH_AVAILABLE:
         try:
-            from PIL import Image as PILImage
             img1_pil = Image.open(path1).convert("L")
             img2_pil = Image.open(path2).convert("L")
             phash1 = imagehash.phash(img1_pil)
