@@ -15,6 +15,7 @@ Plus two failure-mode guards:
 
 Run:  python tests/test_selfcheck.py          (exit 0 = all guards hold)
 """
+import os
 import sys
 from pathlib import Path
 
@@ -29,6 +30,15 @@ except ImportError:
         sys.exit(0)
     import pytest
     pytest.skip("websocket-client is not installed", allow_module_level=True)
+if os.environ.get("LIGEO_SKIP_BROWSER_TESTS") == "1":
+    if __name__ == "__main__":
+        print("SKIP: browser self-check disabled by LIGEO_SKIP_BROWSER_TESTS")
+        sys.exit(0)
+    import pytest
+    pytest.skip(
+        "browser self-check disabled by LIGEO_SKIP_BROWSER_TESTS",
+        allow_module_level=True,
+    )
 from cdp_runner import CDPRunner  # noqa: E402
 
 LAYOUT = (ROOT / "probes" / "layout_probe.js").read_text(encoding="utf-8")

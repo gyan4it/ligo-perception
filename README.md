@@ -213,7 +213,7 @@ pip install -e ".[all]"
 pytest -q
 ```
 
-The 1.0.2 tree is expected to report **130 passed** (one harmless PyMuPDF deprecation warning).
+With a debuggable browser available, this reports **130 passed** (plus one harmless PyMuPDF deprecation warning). CI sets `LIGEO_SKIP_BROWSER_TESTS=1` because hosted runners have no attachable browser, so CI reports **130 passed, 1 skipped**.
 
 ## License
 

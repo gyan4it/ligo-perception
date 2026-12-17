@@ -10,6 +10,8 @@
   `tools/vir_builder.py`.
 - Untrack browser profile dumps, Python bytecode, generated `out/` artifacts and
   stale one-off debug scripts; extend `.gitignore` to keep them out.
+- Make the browser self-check explicitly skippable in CI with
+  `LIGEO_SKIP_BROWSER_TESTS=1`; it remains active in a local browser-enabled run.
 - Refresh the GitHub repository description and topics.
 
 ## 1.0.1
