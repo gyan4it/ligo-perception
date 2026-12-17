@@ -730,7 +730,7 @@ def run(layout: Path | None = None,
         expected_page_size: dict | None = None,
         out: Path | None = None) -> dict:
     """Build VIR from evidence files and optionally write to disk."""
-    layout_data = layout_data if layout_data else None
+    layout_data = load_json(layout) if layout else None
     bitmap_data = load_json(bitmap) if bitmap else None
     pixel_data = load_json(pixels) if pixels else None
     ocr_data = load_json(ocr) if ocr else None

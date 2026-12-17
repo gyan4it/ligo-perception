@@ -149,7 +149,7 @@ class OnnxAdapter:
             top5_idx = np.argsort(probs[0])[-5:][::-1]
             top5 = [
                 {"class_idx": int(i), "probability": round(float(probs[0][i]), 6)}
-                for i in top5
+                for i in top5_idx
             ]
             top_class = int(top5_idx[0])
             top_prob = float(probs[0][top_class])
