@@ -21,6 +21,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "tools"))
+try:
+    import websocket  # noqa: F401
+except ImportError:
+    if __name__ == "__main__":
+        print("SKIP: websocket-client is not installed")
+        sys.exit(0)
+    import pytest
+    pytest.skip("websocket-client is not installed", allow_module_level=True)
 from cdp_runner import CDPRunner  # noqa: E402
 
 LAYOUT = (ROOT / "probes" / "layout_probe.js").read_text(encoding="utf-8")

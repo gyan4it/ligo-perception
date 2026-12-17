@@ -13,6 +13,12 @@ The browser renderer acts as a deterministic query engine — it knows ground-tr
 ```bash
 cd LiGeo-Perception
 pip install -e .
+
+# Optional capabilities
+pip install -e ".[browser]"   # Chrome/Edge CDP probes (websocket-client)
+pip install -e ".[cv]"        # OpenCV sensors
+pip install -e ".[pdf]"       # PDF text adapter (PyMuPDF)
+pip install -e ".[all]"       # everything above
 ```
 
 ### Single Image Analysis
@@ -32,8 +38,8 @@ ligo images/ --json out.json
 
 ```python
 from ligo_perception import load_image, load_and_validate, analyze_color, analyze_pixels
-from vir_builder import build_vir
-from apai_bitmap import run as apai_run
+from tools.vir_builder import build_vir
+from tools.apai_bitmap import run as apai_run
 
 # Load and validate an image
 with load_image("image.png") as li:

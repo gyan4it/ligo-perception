@@ -14,13 +14,19 @@ Usage:
         r.goto("https://example.com")
         issues = r.run_probe(open("probes/layout_probe.js").read())
 """
-import json, os, subprocess, sys, time, urllib.request
+import json, os, subprocess, time, urllib.request
 from pathlib import Path
 
-try:
-    import websocket  # websocket-client
-except ImportError:  # pragma: no cover
-    sys.exit("missing dependency: pip install websocket-client")
+def _websocket_module():
+    """Import websocket-client only when a browser session is actually used."""
+    try:
+        import websocket  # websocket-client
+    except ImportError as exc:  # pragma: no cover - environment dependent
+        raise RuntimeError(
+            "missing dependency: pip install 'ligo-perception[browser]' "
+            "(or pip install websocket-client)"
+        ) from exc
+    return websocket
 
 EDGE_CANDIDATES = (
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -94,7 +100,7 @@ class CDPRunner:
                 cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             self.owned = True
             page = self._find_page()
-        self.ws = websocket.create_connection(
+        self.ws = _websocket_module().create_connection(
             page["webSocketDebuggerUrl"], timeout=30, suppress_origin=True)
         return self
 

@@ -102,6 +102,7 @@ def analyze_headings(path: Path) -> dict:
             "path": str(path),
             "metrics_version": "1.0.0",
             "total_headings": total_count,
+            "heading_count": total_count,
             "h1_count": h1_count,
             "heading_levels": {
                 f"h{i}": sum(1 for h in headings_data if h["level"] == i)

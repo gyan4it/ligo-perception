@@ -1,42 +1,33 @@
-from setuptools import setup, find_packages
+from pathlib import Path
 
-with open("README.md", "r", encoding="utf-8") as f:
-    long_description = f.read()
+from setuptools import find_packages, setup
+
+ROOT = Path(__file__).resolve().parent
+long_description = (ROOT / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="ligo-perception",
-    version="1.0.0",
+    version="1.0.1",
     author="LiGeo Perception",
     description="Text-only AI vision engine for rendered visual evidence",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/gyan4it/ligo-perception",
-    packages=["ligo_perception", "tools.cv_sensors"],
-    package_dir={
-        "ligo_perception": "ligo_perception",
-        "tools.cv_sensors": "tools/cv_sensors",
-    },
-    py_modules=[
-        "tools.cdp_runner",
-        "tools.layout_check",
-        "tools.a11y_check",
-        "tools.print_check",
-        "tools.pdf_check",
-        "tools.bitmap_check",
-        "tools.pixel_check",
-        "tools.ocr_adapter",
-        "tools.vision_adapter",
-        "tools.capability_detector",
-        "tools.vir_builder",
-        "tools.apai_bitmap",
-        "tools.profile_loader",
-    ],
+    packages=find_packages(exclude=["tests", "tests.*", "out", "out.*"]),
+    include_package_data=True,
     install_requires=[
         "Pillow>=9.0.0",
         "numpy>=1.24.0",
     ],
     extras_require={
-        "opencv": ["opencv-python>=4.5.0"],
+        "browser": ["websocket-client>=1.0.0"],
+        "cv": ["opencv-python>=4.5.0"],
+        "pdf": ["PyMuPDF>=1.23.0"],
+        "all": [
+            "websocket-client>=1.0.0",
+            "opencv-python>=4.5.0",
+            "PyMuPDF>=1.23.0",
+        ],
     },
     entry_points={
         "console_scripts": [
@@ -44,7 +35,7 @@ setup(
             "ligo-perception=ligo_perception.cli:main",
         ],
     },
-    python_requires=">=3.8",
+    python_requires=">=3.9",
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
