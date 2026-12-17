@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2
+
+- Rewrite `README.md` to match the shipped package: Python 3.9+, working CLI flags,
+  importable API example, correct repository layout and real documentation links.
+- Replace the broken Conda CI workflow with a pip-based install/lint/test workflow.
+- Fix strict lint errors: remove a null-byte helper file, correct `top5_idx`
+  post-processing in both ONNX adapters, and load `layout` evidence correctly in
+  `tools/vir_builder.py`.
+- Untrack browser profile dumps, Python bytecode, generated `out/` artifacts and
+  stale one-off debug scripts; extend `.gitignore` to keep them out.
+- Refresh the GitHub repository description and topics.
+
 ## 1.0.1
 
 - Fix source encoding: package and helper scripts are now UTF-8, not UTF-16.

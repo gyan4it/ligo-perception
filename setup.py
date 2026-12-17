@@ -7,7 +7,7 @@ long_description = (ROOT / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="ligo-perception",
-    version="1.0.1",
+    version="1.0.2",
     author="LiGeo Perception",
     description="Text-only AI vision engine for rendered visual evidence",
     long_description=long_description,
