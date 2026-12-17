@@ -10,8 +10,11 @@
   `tools/vir_builder.py`.
 - Untrack browser profile dumps, Python bytecode, generated `out/` artifacts and
   stale one-off debug scripts; extend `.gitignore` to keep them out.
-- Make the browser self-check explicitly skippable in CI with
-  `LIGEO_SKIP_BROWSER_TESTS=1`; it remains active in a local browser-enabled run.
+- Make all browser-dependent tests explicitly skippable in CI with
+  `LIGEO_SKIP_BROWSER_TESTS=1`; they remain active in a local browser-enabled run.
+- Add `pytesseract` to the PDF/all extras so OCR works on a clean install.
+- Handle both HoughLinesP return shapes across the CV sensors, fixing CI failures
+  with newer OpenCV builds.
 - Refresh the GitHub repository description and topics.
 
 ## 1.0.1

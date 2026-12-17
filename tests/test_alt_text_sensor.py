@@ -7,8 +7,16 @@ Tests:
 - Empty alt text detection
 """
 
+import os
 import sys
 from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("LIGEO_SKIP_BROWSER_TESTS") == "1",
+    reason="browser self-check disabled by LIGEO_SKIP_BROWSER_TESTS",
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "cv_sensors"))
 from alt_text_sensor import analyze_alt_text, run

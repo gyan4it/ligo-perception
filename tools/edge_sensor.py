@@ -85,7 +85,7 @@ def analyze_edges(path: Path) -> dict:
         line_segments = []
         if lines is not None:
             for line in lines[:100]:  # cap at 100 for evidence size
-                x1, y1, x2, y2 = line[0]
+                x1, y1, x2, y2 = (int(v) for v in np.asarray(line).flatten()[:4])
                 length = float(np.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2))
                 angle = float(np.degrees(np.arctan2(y2 - y1, x2 - x1)))
                 line_segments.append({

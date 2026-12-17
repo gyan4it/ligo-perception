@@ -22,11 +22,12 @@ setup(
     extras_require={
         "browser": ["websocket-client>=1.0.0"],
         "cv": ["opencv-python>=4.5.0"],
-        "pdf": ["PyMuPDF>=1.23.0"],
+        "pdf": ["PyMuPDF>=1.23.0", "pytesseract>=0.3.10"],
         "all": [
             "websocket-client>=1.0.0",
             "opencv-python>=4.5.0",
             "PyMuPDF>=1.23.0",
+            "pytesseract>=0.3.10",
         ],
     },
     entry_points={

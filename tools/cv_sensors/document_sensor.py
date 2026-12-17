@@ -97,7 +97,7 @@ def analyze_document(path: Path) -> dict:
         angles = []
         if lines is not None:
             for line in lines[:200]:
-                x1, y1, x2, y2 = line[0]
+                x1, y1, x2, y2 = (int(v) for v in np.asarray(line).flatten()[:4])
                 angle = float(np.degrees(np.arctan2(y2 - y1, x2 - x1)))
                 # Normalize to [-90, 90]
                 while angle > 90:

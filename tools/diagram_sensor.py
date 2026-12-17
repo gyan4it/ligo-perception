@@ -107,7 +107,7 @@ def analyze_diagram(path: Path) -> dict:
         diagonal_lines = 0
         if lines is not None:
             for line in lines:
-                x1, y1, x2, y2 = line[0]
+                x1, y1, x2, y2 = (int(v) for v in np.asarray(line).flatten()[:4])
                 dx = abs(x2 - x1)
                 dy = abs(y2 - y1)
                 if dx > dy * 2:

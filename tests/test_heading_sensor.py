@@ -7,8 +7,16 @@ Tests:
 - Heading hierarchy violations
 """
 
+import os
 import sys
 from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("LIGEO_SKIP_BROWSER_TESTS") == "1",
+    reason="browser self-check disabled by LIGEO_SKIP_BROWSER_TESTS",
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "cv_sensors"))
 from heading_sensor import analyze_headings, run
