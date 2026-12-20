@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.7
+
+- Removed 85 lines of dead duplicate helper code from `tools/layout_check.py`
+  (`_determine_margin_status` and `_prop_to_side` were each defined twice;
+  the first copies were unreachable). Found by a repo-wide duplicate-definition
+  audit that now reports zero duplicates. No behaviour change.
+- Confirmed the margin-check path still works after the removal.
+
 ## 1.0.6
 
 Fixes a resource leak that was starving the machine.

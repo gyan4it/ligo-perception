@@ -1,6 +1,6 @@
 ﻿# LiGeo Perception System — Global Vision Skill
 
-**Current release: 1.0.6** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
+**Current release: 1.0.7** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gyan4it/ligo-perception/releases)
 
 ## Overview
 
